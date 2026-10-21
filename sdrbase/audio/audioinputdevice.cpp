@@ -136,6 +136,10 @@ bool AudioInputDevice::start(int device, int rate)
         m_audioInput = new QAudioInput(devInfo.deviceInfo(), m_audioFormat);
 #endif
         m_audioInput->setVolume(m_volume);
+        // SDRANGEL_AUDIO_BUFFER_MS: buffer length (ms) instead of the Qt backend default
+        if (int bufferMs = qEnvironmentVariableIntValue("SDRANGEL_AUDIO_BUFFER_MS"); bufferMs > 0) {
+            m_audioInput->setBufferSize(m_audioFormat.bytesForDuration(bufferMs * 1000));
+        }
 
         QIODevice::open(QIODevice::ReadWrite | QIODevice::Unbuffered);
 
