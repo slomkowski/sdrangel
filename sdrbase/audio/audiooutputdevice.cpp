@@ -186,6 +186,10 @@ bool AudioOutputDevice::start(int deviceIndex, int sampleRate)
         applyNetSinkAndRecordSettings();
 		m_audioOutput->setVolume(m_volume);
         // m_audioOutput->setBufferSize(m_audioFormat.sampleRate() / 5); FIXME: does not work generally
+        // SDRANGEL_AUDIO_BUFFER_MS: buffer length (ms) instead of the Qt backend default (which can be 400 ms)
+        if (int bufferMs = qEnvironmentVariableIntValue("SDRANGEL_AUDIO_BUFFER_MS"); bufferMs > 0) {
+            m_audioOutput->setBufferSize(m_audioFormat.bytesForDuration(bufferMs * 1000));
+        }
         m_recordSilenceNbSamples = (m_recordSilenceTime * m_audioFormat.sampleRate()) / 10; // time in 100'ś ms
 
         {
