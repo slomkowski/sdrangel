@@ -146,5 +146,12 @@ void SampleSourceFifo::write(
 
 unsigned int SampleSourceFifo::getSizePolicy(unsigned int sampleRate)
 {
+    // SDRANGEL_TX_FIFO_MS overrides the FIFO length; the Tx latency is half of it (the write head is kept mid-FIFO)
+    static const int fifoMs = qEnvironmentVariableIntValue("SDRANGEL_TX_FIFO_MS");
+
+    if (fifoMs > 0) {
+        return (sampleRate/1000)*fifoMs;
+    }
+
     return (sampleRate/100)*64; // .64s
 }
